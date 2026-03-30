@@ -1,0 +1,164 @@
+@page "/"
+@using Microsoft.AspNetCore.Components.Web
+@inject AppState State
+@inject LocalStorageService LocalStorage
+@inject NavigationManager Navigation
+
+<PageTitle>State Management POC</PageTitle>
+
+<div class="container-fluid py-4 min-vh-100" style="background: linear-gradient(135deg, #f8f9ff 0%, #eef2f3 100%);">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <h1 class="text-center mb-5 fw-bold" style="background: linear-gradient(to right, #6a11cb 0%, #2575fc 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                Blazor State Management POC
+            </h1>
+
+            <div class="row g-4">
+                <!-- 1. Component Parameters (Parent-to-Child) -->
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-lg p-4" style="border-radius: 20px;">
+                        <h4 class="mb-3 d-flex align-items-center">
+                            <span class="badge bg-primary me-2">1</span> Component Parameters
+                        </h4>
+                        <div class="mb-3">
+                            <label class="form-label">Update Child Value:</label>
+                            <input class="form-control mb-2" @bind="_childValue" @bind:event="oninput" />
+                        </div>
+                        <ParameterChild Value="@_childValue" OnUpdate="IncrementChildCount" Color="@Theme.GlobalColor" />
+                        <div class="mt-2 text-muted small">Parent event count: @_childEventCount</div>
+                    </div>
+                </div>
+
+                <!-- 2. Cascading Parameters (Subtree / Global) -->
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-lg p-4" style="border-radius: 20px; border-top: 5px solid @Theme.GlobalColor !important;">
+                        <h4 class="mb-3 d-flex align-items-center">
+                            <span class="badge bg-info me-2">2</span> Cascading Parameters
+                        </h4>
+                        <div class="d-flex flex-column gap-2">
+                            <p>Global Theme Color: <strong style="color: @Theme.GlobalColor">@Theme.GlobalColor</strong></p>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm" style="background-color: #6a11cb; color: white;" @onclick='() => ChangeTheme("#6a11cb")'>Purple</button>
+                                <button class="btn btn-sm" style="background-color: #2575fc; color: white;" @onclick='() => ChangeTheme("#2575fc")'>Blue</button>
+                                <button class="btn btn-sm" style="background-color: #ff416c; color: white;" @onclick='() => ChangeTheme("#ff416c")'>Pink</button>
+                            </div>
+                            <div class="mt-3 p-3 bg-light rounded">
+                                <CascadingChild />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. In-Memory State Container (App-Wide) -->
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-lg p-4" style="border-radius: 20px;">
+                        <h4 class="mb-3 d-flex align-items-center">
+                            <span class="badge bg-success me-2">3</span> State Container (DI)
+                        </h4>
+                        <p class="text-muted small">Update this and navigate to another page to see it persist.</p>
+                        <div class="mb-3">
+                            <input class="form-control" @bind="State.Message" @bind:event="oninput" placeholder="Update app message..." />
+                        </div>
+                        <div class="alert alert-success border-0 shadow-sm">
+                            <strong>Current State:</strong> @State.Message
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. URL Query Strings (Bookmarkable State) -->
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-lg p-4" style="border-radius: 20px;">
+                        <h4 class="mb-3 d-flex align-items-center">
+                            <span class="badge bg-warning text-dark me-2">4</span> URL Query String
+                        </h4>
+                        <div class="mb-3">
+                            <label class="form-label">Set 'Search' Parameter:</label>
+                            <input class="form-control mb-2" @bind="SearchQuery" @bind:event="oninput" />
+                            <button class="btn btn-warning btn-sm w-100" @onclick="UpdateUrl">Update URL (Bookmarkable)</button>
+                        </div>
+                        <div class="text-muted small">URL Parameter: <strong>@(SearchQuery ?? "null")</strong></div>
+                    </div>
+                </div>
+                <!-- 5. Browser Storage (LocalStorage) -->
+                <div class="col-md-12">
+                    <div class="card border-0 shadow-lg p-4 mt-2" style="border-radius: 20px;">
+                        <h4 class="mb-3 d-flex align-items-center">
+                            <span class="badge bg-danger me-2">5</span> Browser Storage (LocalStorage)
+                        </h4>
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <label class="form-label">Persistent Data Across Sessions:</label>
+                                <div class="input-group">
+                                    <input class="form-control" @bind="_localStorageValue" placeholder="Type something persistent..." />
+                                    <button class="btn btn-danger" @onclick="SaveToStorage">Save</button>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mt-3 mt-md-0">
+                                <div class="p-3 bg-light rounded text-center">
+                                    Stored Value: <strong>@_savedValue</strong>
+                                    <br/>
+                                    <small class="text-muted">(Refresh the browser and it will stay!)</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    .card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 1rem 3rem rgba(0,0,0,.1) !important; }
+    .badge { border-radius: 8px; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; transform: rotate(-5deg); }
+</style>
+
+@code {
+    [CascadingParameter] public ThemeState Theme { get; set; } = default!;
+
+    // 1. Parameter State
+    private string _childValue = "Initial Value";
+    private int _childEventCount = 0;
+    private void IncrementChildCount() => _childEventCount++;
+
+    // 2. Cascading Color Change
+    private void ChangeTheme(string color) {
+        Theme.GlobalColor = color;
+         StateHasChanged();
+    }
+
+    // 3. (Injected AppState handles requirement 3)
+    protected override void OnInitialized() {
+        State.OnChange += StateHasChanged;
+    }
+
+    // 4. Query String
+    [Parameter, SupplyParameterFromQuery(Name = "search")]
+    public string? SearchQuery { get; set; }
+
+    private void UpdateUrl() {
+        var uri = Navigation.GetUriWithQueryParameter("search", SearchQuery);
+        Navigation.NavigateTo(uri);
+    }
+
+    // 5. Local Storage
+    private string _localStorageValue = "";
+    private string _savedValue = "No data yet";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender) {
+        if (firstRender) {
+            _savedValue = await LocalStorage.GetItemAsync<string>("poc_storage") ?? "No data yet";
+            StateHasChanged();
+        }
+    }
+
+    private async Task SaveToStorage() {
+        await LocalStorage.SetItemAsync("poc_storage", _localStorageValue);
+        _savedValue = _localStorageValue;
+    }
+
+    public void Dispose() {
+        State.OnChange -= StateHasChanged;
+    }
+}

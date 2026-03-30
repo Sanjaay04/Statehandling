@@ -1,0 +1,18 @@
+<div class="card p-3 mt-3 shadow-sm" style="border-left: 5px solid @Color;">
+    <h5>1. Component Parameter (Child)</h5>
+    <p>Received from parent: <strong>@Value</strong></p>
+    <button class="btn btn-outline-primary btn-sm" @onclick="NotifyParent">
+        Trigger Parent Event
+    </button>
+</div>
+
+@code {
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public EventCallback OnUpdate { get; set; }
+    [Parameter] public string Color { get; set; } = "gray";
+
+    private async Task NotifyParent()
+    {
+        await OnUpdate.InvokeAsync();
+    }
+}

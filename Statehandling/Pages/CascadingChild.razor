@@ -1,0 +1,11 @@
+<div class="p-3" style="border: 2px dashed @Theme.GlobalColor; border-radius: 10px;">
+    <strong>Cascading Theme Consumer:</strong>
+    <p>This child component is consuming the cascading value: 
+        <span class="badge" style="background-color: @Theme.GlobalColor;">@Theme.GlobalColor</span>
+    </p>
+    <small class="text-muted">It doesn't receive this via Parameters!</small>
+</div>
+
+@code {
+    [CascadingParameter] public ThemeState Theme { get; set; } = default!;
+}

@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37012.4 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Statehandling", "Statehandling\Statehandling.csproj", "{A2051DFB-7FED-4B78-B2B9-AAD4632A3BB6}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A2051DFB-7FED-4B78-B2B9-AAD4632A3BB6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A2051DFB-7FED-4B78-B2B9-AAD4632A3BB6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A2051DFB-7FED-4B78-B2B9-AAD4632A3BB6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A2051DFB-7FED-4B78-B2B9-AAD4632A3BB6}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {78A7EBCB-3E4B-4A89-B685-6447D8946963}
+	EndGlobalSection
+EndGlobal
